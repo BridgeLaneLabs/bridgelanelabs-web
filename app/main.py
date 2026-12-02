@@ -2,7 +2,14 @@
 
 Addresses of projects that aren't built yet (for example diyreal.bridgelanelabs.com)
 can point at this same site; they get a "coming soon" page instead of the home page.
+
+The same build runs locally, in UAT and in production; the address a page was
+reached on decides which. On UAT (uat.… / uat-<project>.bridgelanelabs.com) and
+locally (localhost / <project>.localhost:<port>), links to our own sites point at
+the same environment and a banner says where you are, so nobody clicks through to
+the live site by accident. Production pages are served exactly as written.
 """
+import re
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -10,47 +17,123 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 SITE_DIR = Path(__file__).resolve().parent.parent / "site"
+HOME = (SITE_DIR / "index.html").open(encoding="utf-8", newline="").read()
 COMING_SOON = (Path(__file__).resolve().parent / "coming_soon.html").read_text(encoding="utf-8")
 
-# Hostname -> (project name, one line about it).
+# Project -> (name people see, one line about it). Each project is reachable at
+# <project>.bridgelanelabs.com, uat-<project>.bridgelanelabs.com and
+# <project>.localhost, plus any own domain listed in PROJECT_OF below.
 # Remove a line here once that project has its own site and tunnel.
 _SOON = "Getting its own home here soon."
 PLACEHOLDERS = {
-    "diyreal.bridgelanelabs.com": ("DIY REAL", "Do-it-yourself hosted, real websites."),
-    "dentlines.bridgelanelabs.com": ("Dent Lines", _SOON),
-    "rantface.bridgelanelabs.com": ("Rant Face", _SOON),
-    "spadesys.bridgelanelabs.com": ("Spadesys", _SOON),
-    "spadesys.net": ("Spadesys", _SOON),
-    "www.spadesys.net": ("Spadesys", _SOON),
-    "cloudcoop.bridgelanelabs.com": ("Cloud Co-op", _SOON),
-    "cloudco-op.com": ("Cloud Co-op", _SOON),
-    "www.cloudco-op.com": ("Cloud Co-op", _SOON),
+    "diyreal": ("DIY REAL", "Do-it-yourself hosted, real websites."),
+    "dentlines": ("Dent Lines", _SOON),
+    "rantface": ("Rant Face", _SOON),
+    "spadesys": ("Spadesys", _SOON),
+    "cloudcoop": ("Cloud Co-op", _SOON),
 }
-# Each one's UAT address (uat-<project>.bridgelanelabs.com) shows the same page.
-PLACEHOLDERS.update({
-    f"uat-{host.split('.')[0]}.bridgelanelabs.com": page
-    for host, page in list(PLACEHOLDERS.items())
-    if host.endswith(".bridgelanelabs.com")
-})
+# Our live addresses -> project name ("" is this site). Any other
+# <project>.bridgelanelabs.com counts as project <project>.
+PROJECT_OF = {
+    "bridgelanelabs.com": "",
+    "www.bridgelanelabs.com": "",
+    "spadesys.net": "spadesys",
+    "www.spadesys.net": "spadesys",
+    "cloudco-op.com": "cloudcoop",
+    "www.cloudco-op.com": "cloudcoop",
+}
+_LINK = re.compile(r'href="https://([a-z0-9.-]+)')
+
+
+def _banner(text: str, colours: str) -> str:
+    return (
+        '<div role="note" style="position:fixed;top:0;left:0;right:0;z-index:9999;'
+        "padding:4px 12px;text-align:center;font:700 12px/1.4 system-ui,sans-serif;"
+        f"letter-spacing:.14em;text-transform:uppercase;color:#10161a;background:{colours};"
+        f'box-shadow:0 2px 6px rgba(0,0,0,.4)">{text}</div>'
+    )
+
+
+BANNERS = {
+    "uat": _banner("UAT · test version, not the live site",
+                   "repeating-linear-gradient(135deg,#f2b21b 0 14px,#e6a514 14px 28px)"),
+    "local": _banner("Local · running on this computer",
+                     "repeating-linear-gradient(135deg,#8fd3ff 0 14px,#7cc4f2 14px 28px)"),
+}
 
 app = FastAPI(title="Bridge Lane Labs", docs_url=None, redoc_url=None, openapi_url=None)
 
 
-def _lane(request: Request) -> tuple[str, str] | None:
-    """The placeholder for this request's hostname, if it's an unbuilt lane."""
-    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or ""
-    host = host.split(",")[0].strip().split(":")[0].lower().rstrip(".")
-    return PLACEHOLDERS.get(host)
+def _where(request: Request) -> tuple[str, str, str]:
+    """(environment, project, port) for this request.
+
+    prod:  bridgelanelabs.com, <project>.bridgelanelabs.com, spadesys.net, ...
+    uat:   uat.bridgelanelabs.com, uat-<project>.bridgelanelabs.com
+    local: localhost:<port>, <project>.localhost:<port> (browsers send *.localhost here)
+    """
+    raw = request.headers.get("x-forwarded-host") or request.headers.get("host") or ""
+    raw = raw.split(",")[0].strip().lower()
+    host, _, port = raw.partition(":")
+    host = host.rstrip(".")
+    if host in ("localhost", "127.0.0.1"):
+        return "local", "", port
+    if host.endswith(".localhost"):
+        return "local", host.removesuffix(".localhost"), port
+    if host == "uat.bridgelanelabs.com":
+        return "uat", "", port
+    if host.startswith("uat-") and host.endswith(".bridgelanelabs.com"):
+        return "uat", host.removeprefix("uat-").removesuffix(".bridgelanelabs.com"), port
+    if host in PROJECT_OF:
+        return "prod", PROJECT_OF[host], port
+    if host.endswith(".bridgelanelabs.com"):
+        return "prod", host.removesuffix(".bridgelanelabs.com"), port
+    return "prod", "", port
+
+
+def _address(env: str, project: str, port: str) -> str:
+    """Where project <project> lives in this environment (scheme + host)."""
+    if env == "uat":
+        return "https://" + (f"uat-{project}" if project else "uat") + ".bridgelanelabs.com"
+    host = f"{project}.localhost" if project else "localhost"
+    return f"http://{host}:{port}" if port else f"http://{host}"
+
+
+def _for(env: str, port: str, page: str) -> str:
+    """The page with our own links pointing at this environment, plus its banner."""
+    if env == "prod":
+        return page
+
+    def swap(m: re.Match) -> str:
+        host = m.group(1)
+        if host in PROJECT_OF:
+            project = PROJECT_OF[host]
+        elif host.endswith(".bridgelanelabs.com"):
+            project = host.removesuffix(".bridgelanelabs.com")
+        else:
+            return m.group(0)  # someone else's site (Discord, GitHub, ...)
+        return 'href="' + _address(env, project, port)
+
+    page = _LINK.sub(swap, page)
+    return page.replace("<body>", "<body>\n" + BANNERS[env], 1)
+
+
+def _html(page: str) -> HTMLResponse:
+    return HTMLResponse(page, headers={"Cache-Control": "no-cache"})
 
 
 @app.middleware("http")
-async def coming_soon(request: Request, call_next):
-    lane = _lane(request)
+async def pages(request: Request, call_next):
     path = request.url.path
-    if lane and path != "/health" and not path.startswith("/assets/"):
+    if path == "/health" or path.startswith("/assets/"):
+        return await call_next(request)
+    env, project, port = _where(request)
+    lane = PLACEHOLDERS.get(project)
+    if lane:
         name, about = lane
         page = COMING_SOON.replace("{{name}}", name).replace("{{about}}", about)
-        return HTMLResponse(page, headers={"Cache-Control": "no-cache"})
+        return _html(_for(env, port, page))
+    if path in ("/", "/index.html"):
+        return _html(_for(env, port, HOME))
     return await call_next(request)
 
 
@@ -60,5 +143,5 @@ def health() -> dict:
     return {"status": "ok"}
 
 
-# Everything else is the static site (index.html, assets/).
+# Everything else is the static site (assets/).
 app.mount("/", StaticFiles(directory=SITE_DIR, html=True), name="site")
