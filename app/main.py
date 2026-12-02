@@ -20,11 +20,11 @@ PLACEHOLDERS = {
     "dentlines.bridgelanelabs.com": ("Dent Lines", _SOON),
     "rantface.bridgelanelabs.com": ("Rant Face", _SOON),
     "spadesys.bridgelanelabs.com": ("Spadesys", _SOON),
-    "spadesys.com": ("Spadesys", _SOON),
-    "www.spadesys.com": ("Spadesys", _SOON),
+    "spadesys.net": ("Spadesys", _SOON),
+    "www.spadesys.net": ("Spadesys", _SOON),
     "cloudcoop.bridgelanelabs.com": ("Cloud Co-op", _SOON),
-    "cloud-op.com": ("Cloud Co-op", _SOON),
-    "www.cloud-op.com": ("Cloud Co-op", _SOON),
+    "cloudco-op.com": ("Cloud Co-op", _SOON),
+    "www.cloudco-op.com": ("Cloud Co-op", _SOON),
 }
 # Each one's UAT address (uat-<project>.bridgelanelabs.com) shows the same page.
 PLACEHOLDERS.update({

@@ -5,7 +5,7 @@ The home page for **[bridgelanelabs.com](https://bridgelanelabs.com)**: a black-
 | Lane | Project | Link |
 |---|---|---|
 | Fast lane | Spadesys | https://spadesys.net |
-| Bus lane | Cloud Co-op | https://cloud-op.com |
+| Bus lane | Cloud Co-op | https://cloudcoop.bridgelanelabs.com (cloudco-op.com later) |
 | Bike lane | Dent Lines | https://dentlines.bridgelanelabs.com |
 | Bowling lane | Rant Face | https://rantface.bridgelanelabs.com |
 
