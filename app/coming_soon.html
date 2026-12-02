@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{name}} · Coming soon · Bridge Lane Labs</title>
+<meta name="description" content="{{name}}, a Bridge Lane Labs project. Coming soon.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f1418">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1418'/%3E%3Cpath d='M6 44h52M10 44c6-22 38-22 44 0' stroke='%23f2b21b' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M20 44V33M32 44V29M44 44V33' stroke='%23f2b21b' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+  :root { --night: #0f1418; --gold: #f2b21b; --paint: rgba(255,255,255,.9); --muted: #9aa5ad; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--night); color: #eef2f4;
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { display: flex; flex-direction: column; min-height: 100vh; }
+  a { color: inherit; }
+  .hero { flex: 1; display: flex; align-items: center; justify-content: center; padding: 48px 24px;
+    background:
+      linear-gradient(rgba(15,20,24,.45), rgba(15,20,24,.65) 60%, var(--night)),
+      url("/assets/bridge-night.jpg") center 72% / cover no-repeat;
+    background-color: var(--night); }
+  .card { max-width: 640px; text-align: center; }
+  .skyline { display: block; width: min(260px, 60vw); height: auto; margin: 0 auto 18px;
+    filter: drop-shadow(0 2px 10px rgba(0,0,0,.6)); }
+  .kind { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--gold);
+    text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+  h1 { margin: 6px 0 0; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; line-height: 1.05;
+    font-size: clamp(36px, 8vw, 72px); color: var(--paint); text-shadow: 0 2px 14px rgba(0,0,0,.75); }
+  .soon { display: inline-flex; align-items: center; gap: 12px; margin: 18px 0 0; font-weight: 800; letter-spacing: .16em;
+    text-transform: uppercase; font-size: clamp(14px, 2.4vw, 18px); }
+  .barricade { position: relative; display: inline-block; width: 64px; height: 18px; border-radius: 3px;
+    background: repeating-linear-gradient(135deg, #f26b1d 0 10px, #f6f3ea 10px 20px); box-shadow: 0 3px 0 rgba(0,0,0,.4); }
+  .barricade b { position: absolute; top: -8px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%;
+    background: #ffcf3a; box-shadow: 0 0 10px 3px rgba(255,200,40,.7); animation: blink 1.2s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .15; box-shadow: none; } }
+  .about { margin: 14px auto 0; max-width: 460px; color: #c9d1d6; text-shadow: 0 1px 8px rgba(0,0,0,.8); }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 26px; }
+  .btn { display: inline-block; padding: 10px 18px; border-radius: 999px; text-decoration: none; font-weight: 700;
+    border: 2px solid var(--gold); color: var(--paint); background: rgba(15,20,24,.55); }
+  .btn.primary { background: var(--gold); color: #1a1405; }
+  .btn:hover, .btn:focus-visible { filter: brightness(1.1); outline: none; box-shadow: 0 0 0 3px rgba(242,178,27,.35); }
+  .credit { opacity: .55; font-size: 12px; letter-spacing: .04em; }
+  footer { width: 100%; max-width: 1100px; margin: 0 auto; padding: 28px 24px 40px; color: var(--muted); font-size: 14px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+  footer .links { display: flex; flex-wrap: wrap; gap: 18px; }
+  footer .links a { color: var(--paint); text-decoration: none; border-bottom: 1px solid var(--gold); }
+  footer .links a:hover, footer .links a:focus-visible { color: var(--gold); }
+  @media (prefers-reduced-motion: reduce) { .barricade b { animation: none; } }
+</style>
+</head>
+<body>
+
+<main class="hero" title="Photo by Richard “Zuppy” Zupsic">
+  <div class="card">
+    <img class="skyline" src="/assets/skyline-logo.svg" alt="">
+    <p class="kind">A Bridge Lane Labs project</p>
+    <h1>{{name}}</h1>
+    <p class="soon"><span class="barricade" aria-hidden="true"><b></b></span> Coming soon <span class="barricade" aria-hidden="true"><b></b></span></p>
+    <p class="about">{{about}}</p>
+    <div class="actions">
+      <a class="btn primary" href="https://discord.gg/WNnHPGBB7a">Follow along on Discord</a>
+      <a class="btn" href="https://bridgelanelabs.com">← Back to Bridge Lane Labs</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <span>© 2026 Bridge Lane Labs · Pittsburgh, PA</span>
+  <span class="links">
+    <a href="https://discord.gg/WNnHPGBB7a">Join us on Discord</a>
+    <a href="https://github.com/BridgeLaneLabs">GitHub</a>
+    <a href="mailto:derek@bridgelanelabs.com">derek@bridgelanelabs.com</a>
+  </span>
+  <span class="credit">Photo: Richard “Zuppy” Zupsic</span>
+</footer>
+
+</body>
+</html>
