@@ -14,7 +14,7 @@ Each project is a lane on the bridge.
 | Lane | Project | What it is | Status |
 |---|---|---|---|
 | Fast lane | **[Spadesys](https://spadesys.net)** | A simple pipeline and data engineering system: ELT on Apache Doris | Building |
-| Bus lane | **[Cloud Co-op](https://cloud-op.com)** | Host it yourself: websites and services for small businesses | Planning |
+| Bus lane | **[Cloud Co-op](https://cloudcoop.bridgelanelabs.com)** | Host it yourself: websites and services for small businesses | Planning |
 | Bike lane | **[Dent Lines](https://dentlines.bridgelanelabs.com)** | Mobile app for paintless dent removal | Building |
 | Bowling lane | **[Rant Face](https://rantface.bridgelanelabs.com)** | Avatar-voiced video rants | Building |
 
