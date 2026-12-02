@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Bridge Lane Labs - server bootstrap
 # Turns a fresh Ubuntu 24.04 VM (Oracle Cloud) into a standard BLL host:
-# patched, auto-updating, Docker + compose, cloudflared, log rotation.
+# patched, auto-updating, Docker + compose, cloudflared, log rotation,
+# and a timer that pulls new uat/prod images every minute.
 # Run once as the default user:  sudo bash bootstrap.sh <hostname>
 set -euo pipefail
 
@@ -41,6 +42,46 @@ curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg -o /usr/share/keyrings
 echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' \
   > /etc/apt/sources.list.d/cloudflared.list
 apt-get update -y && apt-get install -y cloudflared
+
+echo "==> Update timer (every minute: pull new images, restart what changed)"
+cat > /usr/local/bin/bll-update <<'SH'
+#!/usr/bin/env bash
+# For each /opt/bll/<folder>/ with a compose.prod.yaml and .env:
+# pull the tagged image (uat or prod) and restart only if it changed.
+set -u
+exec 9>/run/bll-update.lock
+flock -n 9 || exit 0
+for dir in /opt/bll/*/; do
+  [ -f "$dir/compose.prod.yaml" ] && [ -f "$dir/.env" ] || continue
+  cd "$dir" || continue
+  docker compose -f compose.prod.yaml pull -q     && docker compose -f compose.prod.yaml up -d --remove-orphans     || echo "bll-update: failed in $dir" >&2
+done
+docker image prune -f >/dev/null
+SH
+chmod 755 /usr/local/bin/bll-update
+cat > /etc/systemd/system/bll-update.service <<'UNIT'
+[Unit]
+Description=Bridge Lane Labs: pull new images and restart changed projects
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/bll-update
+UNIT
+cat > /etc/systemd/system/bll-update.timer <<'UNIT'
+[Unit]
+Description=Run bll-update every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+
+[Install]
+WantedBy=timers.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now bll-update.timer
 
 echo "==> App folder"
 mkdir -p /opt/bll && chown "${SUDO_USER:-ubuntu}": /opt/bll
