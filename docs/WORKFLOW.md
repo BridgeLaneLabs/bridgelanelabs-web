@@ -27,6 +27,8 @@ Every project follows the same path. No step is skipped, and each one has a clea
 
 New servers are built with `server/bootstrap.sh`.
 
+**For now, UAT for bridgelanelabs.com runs on `bll-prod-01`, next to production**, in its own folder (`/opt/bll/bridgelanelabs-web-uat/`), with its own tunnel (`bridgelanelabs-web-uat`) and its own compose project and network. It's the same machine and the same image, so UAT matches production exactly. Other projects' UAT can move to the test server later.
+
 ## Addresses
 
 | Stage | Address pattern | Example |
