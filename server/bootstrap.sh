@@ -20,6 +20,15 @@ apt-get upgrade -y
 apt-get install -y ca-certificates curl gnupg unattended-upgrades fail2ban git
 dpkg-reconfigure -f noninteractive unattended-upgrades
 
+echo "==> Reboot by itself at 4 AM when an update needs it"
+# Containers have restart: unless-stopped, so sites come back on their own.
+# On an existing server, run just this block (it doesn't touch Docker).
+cat > /etc/apt/apt.conf.d/52bll-auto-reboot <<'APT'
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-WithUsers "true";
+Unattended-Upgrade::Automatic-Reboot-Time "04:00";
+APT
+
 echo "==> SSH: keys only"
 sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config
 sed -i 's/^#\?PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config
