@@ -20,13 +20,21 @@ SITE_DIR = Path(__file__).resolve().parent.parent / "site"
 HOME = (SITE_DIR / "index.html").open(encoding="utf-8", newline="").read()
 COMING_SOON = (Path(__file__).resolve().parent / "coming_soon.html").read_text(encoding="utf-8")
 
+# Lanes whose page lives in this site rather than in a project of its own.
+# Project -> page, served at <project>.bridgelanelabs.com, uat-<project>.bridgelanelabs.com
+# and <project>.localhost, the same as every other lane.
+LANE_PAGES = {
+    "vibecoding": (Path(__file__).resolve().parent / "vibecoding.html").read_text(encoding="utf-8"),
+}
+
 # Project -> (name people see, one line about it). Each project is reachable at
 # <project>.bridgelanelabs.com, uat-<project>.bridgelanelabs.com and
 # <project>.localhost, plus any own domain listed in PROJECT_OF below.
 # Remove a line here once that project has its own site and tunnel.
 _SOON = "Getting its own home here soon."
 PLACEHOLDERS = {
-    "diyreal": ("DIY REAL", "Do-it-yourself hosted, real websites."),
+    "diyreal": ("DIY REAL", 'Do-it-yourself hosted, real websites. Start with the prerequisites: '
+                '<a href="https://vibecoding.bridgelanelabs.com">Deke Teaches Vibe Coding</a>.'),
     "dentlines": ("Dent Lines", _SOON),
     "rantface": ("Rant Face", _SOON),
     "spadesys": ("Spadesys", _SOON),
@@ -127,6 +135,8 @@ async def pages(request: Request, call_next):
     if path == "/health" or path.startswith("/assets/"):
         return await call_next(request)
     env, project, port = _where(request)
+    if project in LANE_PAGES and path in ("/", "/index.html"):
+        return _html(_for(env, port, LANE_PAGES[project]))
     lane = PLACEHOLDERS.get(project)
     if lane:
         name, about = lane

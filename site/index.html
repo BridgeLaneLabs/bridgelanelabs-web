@@ -163,6 +163,21 @@
     100% { left: 2%; opacity: 1; }
   }
 
+  /* student driver lane: Deke Teaches Vibe Coding (teaches DIY REAL; Bridge Lane Labs' content lane) */
+  .learn { background: linear-gradient(90deg, #1f2d4f, #23345c); }
+  .learn .painted { position: absolute; right: 5%; top: 50%; transform: translateY(-50%); z-index: 1; text-align: right;
+    font: 900 30px/1.05 system-ui, sans-serif; letter-spacing: .1em; color: rgba(255,255,255,.14); white-space: nowrap; }
+  .car { position: absolute; top: 50%; left: -140px; width: 108px; height: 34px; margin-top: -10px; opacity: .6;
+    border-radius: 18px 26px 6px 6px; background: #e9eef2; box-shadow: 0 4px 0 rgba(0,0,0,.35);
+    animation: learner 14s linear infinite; }
+  .car::before { content: ""; position: absolute; left: 22px; top: -16px; width: 56px; height: 20px; border-radius: 14px 18px 0 0;
+    background: linear-gradient(90deg, #9fd0ff 0 46%, #e9eef2 46% 54%, #9fd0ff 54%); border: 4px solid #e9eef2; border-bottom: 0; }
+  .car::after { content: "L"; position: absolute; left: 6px; top: 6px; width: 20px; height: 20px; display: grid; place-items: center;
+    background: #f6f3ea; border: 2px solid #c8281c; border-radius: 3px; font: 900 13px/1 system-ui, sans-serif; color: #c8281c; }
+  @keyframes learner { 0% { left: -140px; } 30% { left: 26%; } 36% { left: 26%; } 100% { left: 110%; } }
+  .learn:hover .car { animation-duration: 6s; }
+  .learn .name { font-size: clamp(24px, 3.6vw, 42px); }
+
 
   /* under construction */
   .work { position: absolute; left: 52%; top: 50%; transform: translateY(-50%); z-index: 2; display: flex; align-items: center; gap: 14px; }
@@ -172,7 +187,7 @@
   .barricade b { position: absolute; top: -9px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%;
     background: #ffcf3a; box-shadow: 0 0 10px 3px rgba(255,200,40,.7); animation: blink 1.2s steps(2) infinite; }
   @keyframes blink { 50% { opacity: .15; box-shadow: none; } }
-  @media (max-width: 680px) { .fast .chev, .bus .painted, .penny .painted { display: none; } .work { left: auto; right: 8%; gap: 8px; } .barricade { width: 60px; height: 20px; } }
+  @media (max-width: 680px) { .fast .chev, .bus .painted, .penny .painted, .learn .painted { display: none; } .work { left: auto; right: 8%; gap: 8px; } .barricade { width: 60px; height: 20px; } }
 
   /* lane closed */
   .closed { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 10px clamp(18px, 7vw, 110px);
@@ -199,8 +214,8 @@
     .scene { padding: 40px 0; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .river, .streak, .coach, .coin, .rider, .ball, .pin, .barricade b { animation: none !important; }
-    .streak, .coach, .coin, .rider { display: none; }
+    .river, .streak, .coach, .coin, .car, .rider, .ball, .pin, .barricade b { animation: none !important; }
+    .streak, .coach, .coin, .car, .rider { display: none; }
   }
 </style>
 </head>
@@ -265,6 +280,12 @@
         <div class="arrows"><i></i><i></i><i></i><i></i><i></i></div>
       </div>
       <div class="txt"><span class="name">Rant Face</span><span class="go">Take this lane →</span></div>
+    </a>
+
+    <a class="lane learn" href="https://vibecoding.bridgelanelabs.com">
+      <div class="fx" aria-hidden="true"><span class="car"></span></div>
+      <span class="painted" aria-hidden="true">STUDENT<br>DRIVER</span>
+      <div class="txt"><span class="name">Deke Teaches Vibe Coding</span><span class="go">Take this lane →</span></div>
     </a>
 
     <div class="closed">
