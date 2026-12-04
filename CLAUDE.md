@@ -13,6 +13,7 @@ Read `README.md` for what it is and `docs/WORKFLOW.md` for how every Bridge Lane
 ## Run and check
 - Normal:  `docker compose up --build -d`  → http://localhost:8100 , `/health` → `{"status":"ok"}`
 - Review mode (live edits + shareable link): `./review.sh` (on Windows use the compose command inside it)
+- Tests: `pip install -r requirements-dev.txt` once, then `python -m pytest` (what and why: `docs/CI.md`). Add or update a test with each change.
 - A change is "done" only when it runs from a fresh clone.
 
 ## Rules
