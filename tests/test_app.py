@@ -84,3 +84,32 @@ def test_assets_are_served():
 
 def test_unknown_page_is_404():
     assert get("bridgelanelabs.com", "/no-such-page-here").status_code == 404
+
+
+# Deke Teaches Vibe Coding: a lane whose page lives in this site (LANE_PAGES).
+@pytest.mark.parametrize(
+    "host, banner, home_link",
+    [
+        ("vibecoding.bridgelanelabs.com", None, 'href="https://bridgelanelabs.com"'),
+        ("uat-vibecoding.bridgelanelabs.com", "uat", 'href="https://uat.bridgelanelabs.com"'),
+        ("vibecoding.localhost:8100", "local", 'href="http://localhost:8100"'),
+    ],
+)
+def test_vibecoding_page_in_each_environment(host, banner, home_link):
+    r = get(host)
+    assert r.status_code == 200
+    assert "Deke Teaches Vibe Coding" in r.text
+    assert "The prerequisites" in r.text
+    assert "https://discord.gg/WNnHPGBB7a" in r.text
+    assert home_link in r.text
+    for env, text in BANNERS.items():
+        assert (text in r.text) == (env == banner)
+
+
+def test_home_has_the_vibecoding_lane():
+    assert 'href="https://vibecoding.bridgelanelabs.com"' in get("bridgelanelabs.com").text
+    assert 'href="https://uat-vibecoding.bridgelanelabs.com"' in get("uat.bridgelanelabs.com").text
+
+
+def test_diyreal_links_to_the_prerequisites():
+    assert 'href="https://vibecoding.bridgelanelabs.com"' in get("diyreal.bridgelanelabs.com").text
