@@ -3,7 +3,11 @@
 **What.** CI ("continuous integration") is a list of checks GitHub runs by itself
 on every pull request and every push to `main`. The recipe is
 `.github/workflows/ci.yml`. The result shows as a green tick or a red cross on
-the pull request.
+the pull request. In GitHub's **Actions** tab it's listed as
+**Test, build & ship to UAT**.
+
+**Rebuild UAT by hand.** If a merge didn't start a run by itself, open Actions,
+pick **Test, build & ship to UAT**, click **Run workflow** and choose `main`.
 
 **Why.** Our release flow is local, then UAT, then production. CI is the gate
 between "it works on my computer" and UAT: only a green `main` builds the `:uat`
