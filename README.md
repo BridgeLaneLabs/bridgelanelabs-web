@@ -8,6 +8,7 @@ The home page for **[bridgelanelabs.com](https://bridgelanelabs.com)**: a black-
 | Bus lane | Cloud Co-op | https://cloudcoop.bridgelanelabs.com (cloudco-op.com later) |
 | Bike lane | Dent Lines | https://dentlines.bridgelanelabs.com |
 | Bowling lane | Rant Face | https://rantface.bridgelanelabs.com |
+| Student driver lane | Deke Teaches Vibe Coding (teaches DIY REAL) | https://vibecoding.bridgelanelabs.com |
 
 ## Run it locally
 

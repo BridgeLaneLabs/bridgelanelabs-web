@@ -68,6 +68,7 @@ jobs:
         run: |
           curl -fsS http://localhost:8100/health | tee /dev/stderr | grep -q '"ok"'
           curl -fsS http://localhost:8100/ | grep -q 'Bridge Lane Labs'
+          curl -fsS -H 'Host: vibecoding.localhost:8100' http://localhost:8100/ | grep -q 'Deke Teaches Vibe Coding'
           echo "Site is up."
 
       - name: Show logs if something failed
