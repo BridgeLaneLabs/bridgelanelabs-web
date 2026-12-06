@@ -10,6 +10,15 @@ The home page for **[bridgelanelabs.com](https://bridgelanelabs.com)**: a black-
 | Bowling lane | Rant Face | https://rantface.bridgelanelabs.com |
 | Student driver lane | Deke Teaches Vibe Coding (teaches DIY REAL) | https://vibecoding.bridgelanelabs.com |
 
+## Status
+
+**What works today**
+- The home page: the black-and-white night bridge and a lane for each project (`site/`), plus `/health`.
+- CI (tests, build check, publish to GHCR) and the promote-to-production workflow.
+
+**Planned**
+- See `docs/HANDOFF.md` for what's next.
+
 ## Run it locally
 
 Needs only [Docker Desktop](https://www.docker.com/products/docker-desktop/).
