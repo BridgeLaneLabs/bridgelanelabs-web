@@ -47,6 +47,16 @@ def test_local_home_has_banner_and_local_links():
     assert 'href="http://diyreal.localhost:8100' in r.text
 
 
+def test_dev_proxy_home_links_have_no_port():
+    # Through the shared dev proxy the address is the live one, ending in .localhost.
+    r = get("bridgelanelabs.localhost")
+    assert r.status_code == 200
+    assert BANNERS["local"] in r.text
+    assert "Take this lane" in r.text  # the home page, not a project page
+    for project in ("vibecoding", "spadesys", "cloudcoop", "diyreal", "dentlines", "rantface"):
+        assert f'href="http://{project}.bridgelanelabs.localhost"' in r.text
+
+
 def test_forwarded_host_wins_over_host():
     # Cloudflare's tunnel forwards the real address in X-Forwarded-Host.
     r = get("localhost:8000", **{"x-forwarded-host": "uat.bridgelanelabs.com"})
@@ -61,6 +71,7 @@ def test_forwarded_host_wins_over_host():
         ("www.cloudco-op.com", "Cloud Co-op"),
         ("uat-dentlines.bridgelanelabs.com", "Dent Lines"),
         ("rantface.localhost:8100", "Rant Face"),
+        ("rantface.bridgelanelabs.localhost", "Rant Face"),
     ],
 )
 def test_projects_without_a_site_get_coming_soon(host, name):
@@ -93,6 +104,7 @@ def test_unknown_page_is_404():
         ("vibecoding.bridgelanelabs.com", None, 'href="https://bridgelanelabs.com"'),
         ("uat-vibecoding.bridgelanelabs.com", "uat", 'href="https://uat.bridgelanelabs.com"'),
         ("vibecoding.localhost:8100", "local", 'href="http://localhost:8100"'),
+        ("vibecoding.bridgelanelabs.localhost", "local", 'href="http://bridgelanelabs.localhost"'),
     ],
 )
 def test_vibecoding_page_in_each_environment(host, banner, home_link):

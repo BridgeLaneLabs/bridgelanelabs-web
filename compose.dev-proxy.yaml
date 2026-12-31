@@ -9,7 +9,9 @@ services:
   web:
     networks: [default, dev-proxy]
     environment:
-      VIRTUAL_HOST: bridgelanelabs.localhost   # prod address with .localhost in place of the ending
+      # Prod addresses with .localhost in place of the ending: the home page, plus the lanes this site serves.
+      # One address, one owner: dentlines and diyreal are left out because those projects claim their own.
+      VIRTUAL_HOST: bridgelanelabs.localhost,vibecoding.bridgelanelabs.localhost,spadesys.bridgelanelabs.localhost,cloudcoop.bridgelanelabs.localhost,rantface.bridgelanelabs.localhost
       VIRTUAL_PORT: "8000"                                      # port inside the container
 
 networks:
