@@ -141,3 +141,9 @@ def test_pages_use_the_shared_theme(host):
 def test_dent_lines_keeps_its_own_colours():
     assert 'class="dentlines"' in get("dentlines.bridgelanelabs.com").text
     assert 'class="diyreal"' in get("diyreal.bridgelanelabs.com").text
+
+
+def test_vibecoding_lists_the_three_prerequisites():
+    text = get("vibecoding.bridgelanelabs.com").text
+    assert re.findall(r'class="title">([^<]+)', text) == ["Your dev environment", "The pipeline", "Hosting"]
+    assert "These three episodes" in text
