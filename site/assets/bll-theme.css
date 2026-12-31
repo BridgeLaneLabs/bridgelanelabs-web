@@ -64,19 +64,17 @@ a { color: var(--bll-phosphor); text-underline-offset: 0.2em; }
 }
 .bll-brand img { display: block; height: 36px; width: auto; }
 
-/* A photo behind a header. Set --bll-photo: url("/assets/...") on the element,
-   starting with a slash (a relative path would be looked up next to this file). Any photo comes out green. */
+/* A photo behind a header, in its own colours. Only the bottom fades into the page.
+   Set --bll-photo: url("/assets/...") on the element, starting with a slash
+   (a relative path would be looked up next to this file). */
 .bll-photo {
+  background:
+    linear-gradient(rgba(2, 8, 3, 0.25), rgba(2, 8, 3, 0.45) 60%, var(--bll-screen)),
+    var(--bll-photo) center 72% / cover no-repeat;
   background-color: var(--bll-screen);
-  background-image:
-    linear-gradient(rgba(2, 8, 3, 0.35), rgba(2, 8, 3, 0.6) 60%, var(--bll-screen)),
-    var(--bll-scanlines),
-    linear-gradient(var(--bll-phosphor), var(--bll-phosphor)),
-    var(--bll-photo);
-  background-size: auto, auto, auto, cover;
-  background-position: 0 0, 0 0, 0 0, center 72%;
-  background-blend-mode: normal, normal, multiply, normal;
 }
+/* Keeps small text readable where it crosses the bright parts of a photo. */
+.bll-photo p { text-shadow: 0 0 3px var(--bll-screen), 0 0 8px var(--bll-screen), 0 0 14px var(--bll-screen); }
 
 .bll-panel { background: var(--bll-panel); border: 1px solid var(--bll-line); padding: 16px 18px; }
 
