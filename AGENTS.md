@@ -23,7 +23,7 @@ Read `README.md` for what it is and `docs/WORKFLOW.md` for how every Bridge Lane
 - Ports: only `127.0.0.1:<port>`, never `0.0.0.0`. This project's port is its row in the handbook's port list; don't pick another.
 - No secrets in git. `.env` files stay local.
 - Don't edit or delete anything in `archive/` (old versions kept on purpose; it's git-ignored).
-- Keep the look: black-and-white night photo, skyline logo, lanes. Photo credit to Richard "Zuppy" Zupsic stays in the footer.
+- Keep the look: the Bridge Lane Labs green screen (handbook `brand/README.md`), with Zuppy's night photo tinted green, the green skyline logo, and the lanes. `site/assets/bll-theme.css` is an exact copy of the handbook's `brand/theme.css`: change it there first, then copy it here and raise the `?v=` number in the pages. Dent Lines keeps its own Gulf colours. Photo credit to Richard "Zuppy" Zupsic stays in the footer.
 - Servers have no open web ports; traffic comes through Cloudflare Tunnel.
 - Server setup lives in `server/bootstrap.sh`. Change the script, not the server by hand.
 

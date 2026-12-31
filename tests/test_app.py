@@ -5,6 +5,8 @@ which. These tests pretend to be each address (by setting the Host header) and
 check that each one gets the right page, banner and links. A mistake here could
 send UAT testers to the live site, or show the UAT banner on the real one.
 """
+import re
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -78,7 +80,7 @@ def test_projects_without_a_site_get_coming_soon(host, name):
     r = get(host)
     assert r.status_code == 200
     assert name in r.text
-    assert "{{name}}" not in r.text and "{{about}}" not in r.text
+    assert "{{" not in r.text
 
 
 def test_coming_soon_on_uat_has_uat_banner_only():
@@ -89,7 +91,7 @@ def test_coming_soon_on_uat_has_uat_banner_only():
 
 
 def test_assets_are_served():
-    r = get("bridgelanelabs.com", "/assets/skyline-logo.svg")
+    r = get("bridgelanelabs.com", "/assets/bll-logo-green.svg")
     assert r.status_code == 200
 
 
@@ -125,3 +127,17 @@ def test_home_has_the_vibecoding_lane():
 
 def test_diyreal_links_to_the_prerequisites():
     assert 'href="https://vibecoding.bridgelanelabs.com"' in get("diyreal.bridgelanelabs.com").text
+
+
+# The green screen look: every page loads the shared theme and none brings back the old gold.
+@pytest.mark.parametrize("host", ["bridgelanelabs.com", "vibecoding.bridgelanelabs.com", "diyreal.bridgelanelabs.com"])
+def test_pages_use_the_shared_theme(host):
+    text = get(host).text
+    css = re.search(r'<link rel="stylesheet" href="/?(assets/bll-theme[.]css[^"]*)"', text)
+    assert css and get(host, "/" + css.group(1)).status_code == 200
+    assert "#f2b21b" not in text.lower()
+
+
+def test_dent_lines_keeps_its_own_colours():
+    assert 'class="dentlines"' in get("dentlines.bridgelanelabs.com").text
+    assert 'class="diyreal"' in get("diyreal.bridgelanelabs.com").text

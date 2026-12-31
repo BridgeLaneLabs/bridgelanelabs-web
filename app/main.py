@@ -54,20 +54,10 @@ PROJECT_OF = {
 _LINK = re.compile(r'href="https://([a-z0-9.-]+)')
 
 
-def _banner(text: str, colours: str) -> str:
-    return (
-        '<div role="note" style="position:fixed;top:0;left:0;right:0;z-index:9999;'
-        "padding:4px 12px;text-align:center;font:700 12px/1.4 system-ui,sans-serif;"
-        f"letter-spacing:.14em;text-transform:uppercase;color:#10161a;background:{colours};"
-        f'box-shadow:0 2px 6px rgba(0,0,0,.4)">{text}</div>'
-    )
-
-
+# Styled by .bll-env in site/assets/bll-theme.css, which every page loads.
 BANNERS = {
-    "uat": _banner("UAT · test version, not the live site",
-                   "repeating-linear-gradient(135deg,#f2b21b 0 14px,#e6a514 14px 28px)"),
-    "local": _banner("Local · running on this computer",
-                     "repeating-linear-gradient(135deg,#8fd3ff 0 14px,#7cc4f2 14px 28px)"),
+    "uat": '<div role="note" class="bll-env">UAT: test version, not the live site</div>',
+    "local": '<div role="note" class="bll-env local">Local: running on this computer</div>',
 }
 
 app = FastAPI(title="Bridge Lane Labs", docs_url=None, redoc_url=None, openapi_url=None)
@@ -145,7 +135,7 @@ async def pages(request: Request, call_next):
     lane = PLACEHOLDERS.get(project)
     if lane:
         name, about = lane
-        page = COMING_SOON.replace("{{name}}", name).replace("{{about}}", about)
+        page = COMING_SOON.replace("{{name}}", name).replace("{{about}}", about).replace("{{project}}", project)
         return _html(_for(env, port, page))
     if path in ("/", "/index.html"):
         return _html(_for(env, port, HOME))
