@@ -5,7 +5,8 @@ can point at this same site; they get a "coming soon" page instead of the home p
 
 The same build runs locally, in UAT and in production; the address a page was
 reached on decides which. On UAT (uat.… / uat-<project>.bridgelanelabs.com) and
-locally (localhost / <project>.localhost:<port>), links to our own sites point at
+locally (localhost:<port> / <project>.localhost:<port>, or bridgelanelabs.localhost /
+<project>.bridgelanelabs.localhost through the shared dev proxy), links to our own sites point at
 the same environment and a banner says where you are, so nobody clicks through to
 the live site by accident. Production pages are served exactly as written.
 """
@@ -78,13 +79,16 @@ def _where(request: Request) -> tuple[str, str, str]:
     prod:  bridgelanelabs.com, <project>.bridgelanelabs.com, spadesys.net, ...
     uat:   uat.bridgelanelabs.com, uat-<project>.bridgelanelabs.com
     local: localhost:<port>, <project>.localhost:<port> (browsers send *.localhost here)
+           bridgelanelabs.localhost, <project>.bridgelanelabs.localhost (shared dev proxy, no port)
     """
     raw = request.headers.get("x-forwarded-host") or request.headers.get("host") or ""
     raw = raw.split(",")[0].strip().lower()
     host, _, port = raw.partition(":")
     host = host.rstrip(".")
-    if host in ("localhost", "127.0.0.1"):
+    if host in ("localhost", "127.0.0.1", "bridgelanelabs.localhost"):
         return "local", "", port
+    if host.endswith(".bridgelanelabs.localhost"):
+        return "local", host.removesuffix(".bridgelanelabs.localhost"), port
     if host.endswith(".localhost"):
         return "local", host.removesuffix(".localhost"), port
     if host == "uat.bridgelanelabs.com":
@@ -102,8 +106,9 @@ def _address(env: str, project: str, port: str) -> str:
     """Where project <project> lives in this environment (scheme + host)."""
     if env == "uat":
         return "https://" + (f"uat-{project}" if project else "uat") + ".bridgelanelabs.com"
-    host = f"{project}.localhost" if project else "localhost"
-    return f"http://{host}:{port}" if port else f"http://{host}"
+    if not port:  # through the shared dev proxy: the live address, ending in .localhost
+        return "http://" + (f"{project}." if project else "") + "bridgelanelabs.localhost"
+    return "http://" + (f"{project}." if project else "") + f"localhost:{port}"
 
 
 def _for(env: str, port: str, page: str) -> str:
