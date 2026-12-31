@@ -5,6 +5,7 @@
 
 :root {
   color-scheme: dark;
+  accent-color: #39ff6a;   /* sliders, checkboxes */
   --bll-screen: #020803;
   --bll-panel: #061a0c;
   --bll-line: #12401f;
